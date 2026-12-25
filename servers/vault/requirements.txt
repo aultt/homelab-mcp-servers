@@ -1,0 +1,6 @@
+# Direct dependencies. requirements.lock pins the full tree with hashes; regenerate it after a change
+# (see "Update the dependencies" in the repository README). mcp must stay below 2.
+certifi==2026.11.20
+hvac==2.4.0
+mcp==1.30.0
+PyJWT==2.15.1

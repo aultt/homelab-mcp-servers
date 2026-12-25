@@ -1,0 +1,36 @@
+%%{init: {"theme": "base", "flowchart": {"curve": "basis"}, "themeVariables": {"background": "#ffffff", "primaryTextColor": "#1f2937", "lineColor": "#475569", "fontSize": "16px"}}}%%
+flowchart LR
+  user["AI assistant<br/>MCP client"]
+  model["Model provider<br/>sees every tool result"]
+
+  subgraph servers["MCP servers: one process and one credential each, reads only"]
+    platform["Platform<br/>k8s, argocd, cnpg,<br/>velero, trivy, temporal"]
+    observe["Observability and access<br/>prometheus, loki,<br/>litellm, vault, gitea"]
+    infra["Infrastructure<br/>proxmox, truenas, unifi"]
+    cloud["Cloud reference<br/>aws, azure, gcp"]
+  end
+
+  upplat["Kubernetes, ArgoCD<br/>and Temporal APIs"]
+  upobs["Prometheus, Loki, LiteLLM,<br/>Vault and Gitea APIs"]
+  upinf["Proxmox, TrueNAS<br/>and UniFi APIs"]
+  updoc["Public Terraform registry<br/>and provider docs"]
+
+  user <--> model
+  user -->|"HTTP /mcp, no login:<br/>loopback only, or<br/>a NetworkPolicy"| platform
+  user --> observe
+  user --> infra
+  user --> cloud
+  platform -->|"get and list only"| upplat
+  observe -->|"reads only"| upobs
+  infra -->|"read calls only"| upinf
+  cloud -->|"no credential"| updoc
+
+  classDef client fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e
+  classDef server fill:#dcfce7,stroke:#15803d,color:#14532d
+  classDef up fill:#f1f5f9,stroke:#475569,color:#1f2937
+  classDef warn fill:#fef3c7,stroke:#b45309,color:#78350f
+  class user client
+  class model warn
+  class platform,observe,infra,cloud server
+  class upplat,upobs,upinf,updoc up
+  style servers fill:#f8fafc,stroke:#15803d,color:#14532d

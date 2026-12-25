@@ -1,0 +1,153 @@
+# The whole Kubernetes access of the k8s server: get and list only, and never Secrets.
+# Remove the groups you do not run; a tool whose CRD is missing returns an error.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mcp-k8s
+  namespace: mcp
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: mcp-k8s-reader
+rules:
+  # Core API: pods, nodes, events, services, namespaces, PVCs, PVs, configmaps (no Secrets)
+  - apiGroups: [""]
+    resources:
+      - pods
+      - pods/log
+      - pods/status
+      - nodes
+      - nodes/status
+      - events
+      - services
+      - namespaces
+      - persistentvolumeclaims
+      - persistentvolumes
+      - configmaps
+      - serviceaccounts
+      - replicationcontrollers
+      - resourcequotas
+      - limitranges
+      - endpoints
+    verbs: ["get", "list"]
+  # Workload APIs
+  - apiGroups: ["apps"]
+    resources:
+      - deployments
+      - statefulsets
+      - daemonsets
+      - replicasets
+    verbs: ["get", "list"]
+  - apiGroups: ["batch"]
+    resources:
+      - jobs
+      - cronjobs
+    verbs: ["get", "list"]
+  - apiGroups: ["autoscaling"]
+    resources:
+      - horizontalpodautoscalers
+    verbs: ["get", "list"]
+  # Networking
+  - apiGroups: ["networking.k8s.io"]
+    resources:
+      - ingresses
+      - networkpolicies
+    verbs: ["get", "list"]
+  - apiGroups: ["discovery.k8s.io"]
+    resources:
+      - endpointslices
+    verbs: ["get", "list"]
+  # Policy
+  - apiGroups: ["policy"]
+    resources:
+      - poddisruptionbudgets
+    verbs: ["get", "list"]
+  # RBAC (for list_rbac)
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources:
+      - roles
+      - rolebindings
+      - clusterroles
+      - clusterrolebindings
+    verbs: ["get", "list"]
+  # Storage
+  - apiGroups: ["storage.k8s.io"]
+    resources:
+      - storageclasses
+      - csidrivers
+      - csinodes
+    verbs: ["get", "list"]
+  # Metrics (kubectl top equivalents)
+  - apiGroups: ["metrics.k8s.io"]
+    resources:
+      - pods
+      - nodes
+    verbs: ["get", "list"]
+  # ArgoCD CRDs
+  - apiGroups: ["argoproj.io"]
+    resources:
+      - applications
+      - appprojects
+      - applicationsets
+    verbs: ["get", "list"]
+  # Prometheus Operator CRDs (read-only visibility)
+  - apiGroups: ["monitoring.coreos.com"]
+    resources:
+      - servicemonitors
+      - podmonitors
+      - probes
+      - prometheusrules
+      - alertmanagers
+      - prometheuses
+    verbs: ["get", "list"]
+  # External-secrets CRDs (sync state, no secret reads)
+  - apiGroups: ["external-secrets.io"]
+    resources:
+      - externalsecrets
+      - clustersecretstores
+      - secretstores
+    verbs: ["get", "list"]
+  # cert-manager CRDs
+  - apiGroups: ["cert-manager.io"]
+    resources:
+      - certificates
+      - certificaterequests
+      - issuers
+      - clusterissuers
+    verbs: ["get", "list"]
+  # CloudNativePG CRDs (generic reader - cluster health, backups, WAL archiving)
+  - apiGroups: ["postgresql.cnpg.io"]
+    resources:
+      - clusters
+      - backups
+      - scheduledbackups
+      - poolers
+    verbs: ["get", "list"]
+  # tofu-controller CRDs (generic reader - Terraform workspace state + drift)
+  - apiGroups: ["infra.contrib.fluxcd.io"]
+    resources:
+      - terraforms
+    verbs: ["get", "list"]
+  # Flux source CRDs (generic reader - GitRepository/Bucket/HelmRepository status)
+  - apiGroups: ["source.toolkit.fluxcd.io"]
+    resources:
+      - gitrepositories
+      - ocirepositories
+      - helmrepositories
+      - helmcharts
+      - buckets
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: mcp-k8s-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: mcp-k8s-reader
+subjects:
+  - kind: ServiceAccount
+    name: mcp-k8s
+    namespace: mcp

@@ -1,0 +1,42 @@
+# The whole Kubernetes access of the trivy server: it reads Trivy Operator reports.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mcp-trivy
+  namespace: mcp
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: mcp-trivy-reader
+rules:
+  - apiGroups: ["aquasecurity.github.io"]
+    resources:
+      - vulnerabilityreports
+      - configauditreports
+      - exposedsecretreports
+      - rbacassessmentreports
+      - clustercompliancereports
+      - infraassessmentreports
+    verbs: ["get", "list"]
+  # Lets the report tools skip ReplicaSets scaled to 0 and finished Jobs, whose images run
+  # nowhere. Without it nothing is skipped, and the tools say so.
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["list"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: mcp-trivy-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: mcp-trivy-reader
+subjects:
+  - kind: ServiceAccount
+    name: mcp-trivy
+    namespace: mcp

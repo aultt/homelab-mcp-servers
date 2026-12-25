@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "aws-reference": { "type": "http", "url": "http://127.0.0.1:18102/mcp" },
+    "prometheus": { "type": "http", "url": "http://127.0.0.1:18108/mcp" }
+  }
+}

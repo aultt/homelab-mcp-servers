@@ -1,0 +1,28 @@
+# The whole Kubernetes access of the velero server.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mcp-velero
+  namespace: mcp
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: mcp-velero-reader
+rules:
+  - apiGroups: ["velero.io"]
+    resources: ["backups", "restores", "schedules", "backupstoragelocations"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: mcp-velero-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: mcp-velero-reader
+subjects:
+  - kind: ServiceAccount
+    name: mcp-velero
+    namespace: mcp

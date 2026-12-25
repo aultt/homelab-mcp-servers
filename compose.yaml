@@ -1,0 +1,110 @@
+# Every server that does not need Kubernetes. Start only the ones you configured in .env:
+#   docker compose up --build -d aws prometheus
+# Ports are published on 127.0.0.1 only, because the servers do not check who is calling.
+name: homelab-mcp
+
+x-hardening: &hardening
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  argocd:
+    <<: *hardening
+    build: servers/argocd
+    ports: ["127.0.0.1:18101:8080"]
+    environment:
+      ARGOCD_URL: ${ARGOCD_URL:-}
+      ARGOCD_TOKEN: ${ARGOCD_TOKEN:-}
+      VERIFY_TLS: ${ARGOCD_VERIFY_TLS:-true}
+  aws:
+    <<: *hardening
+    build: servers/aws
+    ports: ["127.0.0.1:18102:8080"]
+  azure:
+    <<: *hardening
+    build: servers/azure
+    ports: ["127.0.0.1:18103:8080"]
+  gcp:
+    <<: *hardening
+    build: servers/gcp
+    ports: ["127.0.0.1:18104:8080"]
+  gitea:
+    <<: *hardening
+    build: servers/gitea
+    ports: ["127.0.0.1:18105:8080"]
+    environment:
+      GITEA_URL: ${GITEA_URL:-}
+      GITEA_TOKEN: ${GITEA_TOKEN:-}
+      GITEA_USERNAME: ${GITEA_USERNAME:-}
+      DEFAULT_OWNER: ${DEFAULT_OWNER:-}
+      DEFAULT_REPO: ${DEFAULT_REPO:-}
+  litellm:
+    <<: *hardening
+    build: servers/litellm
+    ports: ["127.0.0.1:18106:8080"]
+    environment:
+      LITELLM_URL: ${LITELLM_URL:-}
+      LITELLM_API_KEY: ${LITELLM_API_KEY:-}
+  loki:
+    <<: *hardening
+    build: servers/loki
+    ports: ["127.0.0.1:18107:8080"]
+    environment:
+      LOKI_URL: ${LOKI_URL:-}
+      LOKI_TENANT: ${LOKI_TENANT:-}
+  prometheus:
+    <<: *hardening
+    build: servers/prometheus
+    ports: ["127.0.0.1:18108:8080"]
+    environment:
+      PROMETHEUS_URL: ${PROMETHEUS_URL:-}
+      ALERTMANAGER_URL: ${ALERTMANAGER_URL:-}
+  proxmox:
+    <<: *hardening
+    build: servers/proxmox
+    ports: ["127.0.0.1:18109:8080"]
+    environment:
+      PROXMOX_HOST: ${PROXMOX_HOST:-}
+      PROXMOX_PORT: ${PROXMOX_PORT:-8006}
+      PROXMOX_TOKEN_ID: ${PROXMOX_TOKEN_ID:-}
+      PROXMOX_TOKEN_SECRET: ${PROXMOX_TOKEN_SECRET:-}
+      PROXMOX_VERIFY_SSL: ${PROXMOX_VERIFY_SSL:-true}
+  temporal:
+    <<: *hardening
+    build: servers/temporal
+    ports: ["127.0.0.1:18110:8080"]
+    environment:
+      TEMPORAL_ADDRESS: ${TEMPORAL_ADDRESS:-}
+      TEMPORAL_NAMESPACES: ${TEMPORAL_NAMESPACES:-default}
+      TEMPORAL_AUTH: ${TEMPORAL_AUTH:-none}
+      TEMPORAL_TLS: ${TEMPORAL_TLS:-}
+      TEMPORAL_TLS_SERVER_NAME: ${TEMPORAL_TLS_SERVER_NAME:-}
+      TEMPORAL_API_KEY: ${TEMPORAL_API_KEY:-}
+  truenas:
+    <<: *hardening
+    build: servers/truenas
+    ports: ["127.0.0.1:18111:8080"]
+    environment:
+      TRUENAS_URL: ${TRUENAS_URL:-}
+      TRUENAS_API_KEY: ${TRUENAS_API_KEY:-}
+      VERIFY_TLS: ${TRUENAS_VERIFY_TLS:-true}
+  unifi:
+    <<: *hardening
+    build: servers/unifi
+    ports: ["127.0.0.1:18112:8080"]
+    environment:
+      UNIFI_URL: ${UNIFI_URL:-}
+      UNIFI_API_KEY: ${UNIFI_API_KEY:-}
+      VERIFY_TLS: ${UNIFI_VERIFY_TLS:-true}
+  vault:
+    <<: *hardening
+    build: servers/vault
+    ports: ["127.0.0.1:18113:8080"]
+    environment:
+      VAULT_ADDR: ${VAULT_ADDR:-}
+      VAULT_ROLE_ID: ${VAULT_ROLE_ID:-}
+      VAULT_SECRET_ID: ${VAULT_SECRET_ID:-}
+      VAULT_VERIFY_TLS: ${VAULT_VERIFY_TLS:-true}

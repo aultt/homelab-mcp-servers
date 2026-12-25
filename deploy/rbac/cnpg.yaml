@@ -1,0 +1,31 @@
+# The whole Kubernetes access of the cnpg server: no Secrets, no pods, no pods/exec.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mcp-cnpg
+  namespace: mcp
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: mcp-cnpg-reader
+rules:
+  - apiGroups: ["postgresql.cnpg.io"]
+    resources: ["clusters", "backups", "scheduledbackups"]
+    verbs: ["get", "list"]
+  - apiGroups: ["barmancloud.cnpg.io"]
+    resources: ["objectstores"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: mcp-cnpg-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: mcp-cnpg-reader
+subjects:
+  - kind: ServiceAccount
+    name: mcp-cnpg
+    namespace: mcp
