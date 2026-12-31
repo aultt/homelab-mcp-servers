@@ -66,7 +66,8 @@ Prometheus offer no read-only one.
 | Images of this copy | All 17 build, and answer `tools/list` with no network, on arm64 |
 | Live, this copy: `k8s`, `trivy`, `velero`, `prometheus`, `loki` | 30 calls to a real k3s cluster answered without an error (December 2026), run as local processes with the author's own kubeconfig |
 | Live, this copy: `aws` | Started from the steps below in a fresh folder; the provider tools fetched real documentation |
-| Live, this copy: the other 11 | Not run against a real system since they were edited for publication |
+| Live, this copy: `azure`, `gcp` | One call each, run as local processes, fetched real provider release data from the Terraform Registry |
+| Live, this copy: the other 9 | Not run against a real system since they were edited for publication |
 | Temporal `none` and `api-key` sign-in | Added for this copy. Only the settings are tested, never a real connection |
 | `compose.yaml`, `deploy/` | Syntax and Kubernetes schemas checked, never run. The RBAC files are rewritten from ones in use |
 | amd64 images of this copy | Not built by the author; CI builds them |
